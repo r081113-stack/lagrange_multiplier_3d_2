@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ラグランジュの未定乗数法 (3D)</title>
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden;background:#121218;color:#e0e0e0}
+#canvas-container{width:100vw;height:100vh;position:absolute;top:0;left:0;z-index:1}
+#ui-panel{position:absolute;top:16px;left:16px;z-index:10;background:rgba(22,25,34,.88);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);padding:18px;border-radius:12px;width:380px;max-height:calc(100vh - 32px);overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+h1{font-size:1.05rem;margin-bottom:10px;color:#fff;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:8px}
+.math-desc{font-size:.82rem;line-height:1.6;margin-bottom:12px;color:#ccc;background:rgba(0,0,0,.3);padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.05)}
+.control-group{margin-bottom:12px}
+.control-group label{display:block;font-size:.83rem;margin-bottom:5px;color:#bbb}
+.control-group select{width:100%;padding:8px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:.85rem;outline:none;cursor:pointer}
+.control-group select:focus{border-color:#6366f1}
+.toggle-group{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+.toggle-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:#ccc;padding:7px 4px;border-radius:6px;font-size:.78rem;cursor:pointer}
+.toggle-btn:hover{background:rgba(255,255,255,.1)}
+.toggle-btn.active{background:rgba(99,102,241,.28);border-color:#818cf8;color:#fff;font-weight:600}
+.legend{margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px;font-size:.76rem}
+.legend-item{display:flex;align-items:center;margin-bottom:4px}
+.legend-color{width:12px;height:12px;border-radius:3px;margin-right:8px;display:inline-block}
+.appendix-link-btn{display:block;width:100%;margin-top:14px;padding:9px 12px;text-align:center;text-decoration:none;background:rgba(99,102,241,.22);border:1px solid rgba(129,140,248,.55);color:#fff;border-radius:8px;font-size:.84rem;font-weight:600;transition:background .15s ease,border-color .15s ease}
+.appendix-link-btn:hover{background:rgba(99,102,241,.38);border-color:#a5b4fc}
+.latex-label{position:absolute;z-index:5;color:#fff;font-size:12px;pointer-events:none;transform:translate(-50%,-50%);background:rgba(12,12,18,.85);padding:3px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.18);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="labels-container"></div>
+<div id="ui-panel">
+  <h1>ラグランジュの未定乗数法 (3D)</h1>
+  <div class="control-group">
+    <label for="model-select">制約条件 $g(x,y)=0$ ／ 目的関数 $f(x,y)$:</label>
+    <select id="model-select"></select>
+  </div>
+  <div class="control-group">
+    <label for="point-select">点 $(a,b)$（$(\ast)$ を満たす点）:</label>
+    <select id="point-select"></select>
+  </div>
+  <div class="math-desc" id="info"></div>
+  <div class="math-desc" id="
